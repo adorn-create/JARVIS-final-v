@@ -699,6 +699,11 @@ def cli():
             print(f"\nError: {exc}\n")
 
 
+def _face_lock_is_configured(data_file, users_file):
+    """Fail closed if either half of the face-auth database exists."""
+    return Path(data_file).exists() or Path(users_file).exists()
+
+
 def main():
     parser = argparse.ArgumentParser(description="JARVIS desktop assistant")
     parser.add_argument("--enroll-face", nargs="?", const="Owner", help="enroll Owner first, or add a named user")
@@ -717,7 +722,7 @@ def main():
 
     # Once any profile exists, face unlock is required on every startup.
     from face_auth import DATA_FILE, USERS_FILE, authenticate
-    if DATA_FILE.exists() and USERS_FILE.exists():
+    if _face_lock_is_configured(DATA_FILE, USERS_FILE):
         print("JARVIS face lock enabled. Authenticate to continue.")
         try:
             if not authenticate():
