@@ -18,12 +18,16 @@ def _is_jarvis_process(info: dict) -> bool:
     cmdline = " ".join(str(part) for part in (info.get("cmdline") or [])).casefold().replace("/", "\\")
     if name in {"jarvis.exe", "jarvis"}:
         return True
-    return "main.py" in cmdline and "src\\" in cmdline or "\\jarvis" in exe
+    # Avoid counting unrelated Python/editor processes merely because their
+    # executable happens to live in a directory whose name contains JARVIS.
+    return "main.py" in cmdline and "src\\" in cmdline
 
 
 def _is_ollama_process(info: dict) -> bool:
     name = str(info.get("name") or "").casefold()
-    return name in {"ollama.exe", "ollama app.exe", "ollama"}
+    # Ollama's Windows model runner is a separate process (commonly
+    # ollama_llama_server.exe); include it or the benchmark understates RAM.
+    return name in {"ollama.exe", "ollama app.exe", "ollama"} or name.startswith("ollama_")
 
 
 def sample_once():
