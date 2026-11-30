@@ -701,7 +701,7 @@ def cli():
 
 def _face_lock_is_configured(data_file, users_file):
     """Fail closed if either half of the face-auth database exists."""
-    return Path(data_file).exists() or Path(users_file).exists()
+    return os.path.exists(data_file) or os.path.exists(users_file)
 
 
 def main():
