@@ -15,9 +15,18 @@ class ResourceBenchmarkTests(unittest.TestCase):
             "cmdline": ["python.exe", "D:\\AI\\JARVIS-v6\\src\\main.py"],
         }))
 
-    def test_identifies_ollama_separately(self):
+    def test_identifies_ollama_server_and_model_runner_separately(self):
         self.assertTrue(_is_ollama_process({"name": "ollama.exe"}))
+        self.assertTrue(_is_ollama_process({"name": "ollama_llama_server.exe"}))
+        self.assertTrue(_is_ollama_process({"name": "ollama_runner.exe"}))
         self.assertFalse(_is_ollama_process({"name": "python.exe"}))
+
+    def test_does_not_count_unrelated_process_in_jarvis_named_folder(self):
+        self.assertFalse(_is_jarvis_process({
+            "name": "python.exe",
+            "exe": "C:\\Tools\\JARVIS\\python.exe",
+            "cmdline": ["python.exe", "unrelated_script.py"],
+        }))
 
 
 if __name__ == "__main__":
