@@ -65,6 +65,33 @@ class AgentLoopTests(unittest.TestCase):
         self.assertIn("Only one tool", tool_results[1]["error"])
 
 
+class FaceLockFailClosedTests(unittest.TestCase):
+    def test_no_face_files_means_unenrolled(self):
+        with __import__("tempfile").TemporaryDirectory() as folder:
+            root = Path(folder)
+            self.assertFalse(main._face_lock_is_configured(root / "faces.npz", root / "users.json"))
+
+    def test_either_partial_face_file_requires_authentication(self):
+        with __import__("tempfile").TemporaryDirectory() as folder:
+            root = Path(folder)
+            samples = root / "faces.npz"
+            users = root / "users.json"
+            samples.write_bytes(b"partial")
+            self.assertTrue(main._face_lock_is_configured(samples, users))
+            samples.unlink()
+            users.write_text("[]", encoding="utf-8")
+            self.assertTrue(main._face_lock_is_configured(samples, users))
+
+    def test_both_face_files_require_authentication(self):
+        with __import__("tempfile").TemporaryDirectory() as folder:
+            root = Path(folder)
+            samples = root / "faces.npz"
+            users = root / "users.json"
+            samples.write_bytes(b"sample")
+            users.write_text("[]", encoding="utf-8")
+            self.assertTrue(main._face_lock_is_configured(samples, users))
+
+
 class FaceDetectionControllerTests(unittest.TestCase):
     def test_face_detection_requires_confirmation(self):
         hud = Mock()
